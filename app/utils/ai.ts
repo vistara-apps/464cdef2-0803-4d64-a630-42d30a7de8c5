@@ -1,14 +1,32 @@
 import OpenAI from 'openai';
 
-const openai = new OpenAI({
-  apiKey: process.env.NEXT_PUBLIC_OPENROUTER_API_KEY,
-  baseURL: "https://openrouter.ai/api/v1",
-  dangerouslyAllowBrowser: true,
-});
+let openai: OpenAI | null = null;
+
+function getOpenAIClient(): OpenAI {
+  if (!openai) {
+    // Check if we're in a browser environment
+    if (typeof window === 'undefined') {
+      throw new Error('OpenAI client can only be used in browser environment');
+    }
+    
+    const apiKey = process.env.NEXT_PUBLIC_OPENROUTER_API_KEY || process.env.OPENAI_API_KEY;
+    if (!apiKey) {
+      throw new Error('OpenAI API key not found. Please set NEXT_PUBLIC_OPENROUTER_API_KEY or OPENAI_API_KEY environment variable.');
+    }
+    
+    openai = new OpenAI({
+      apiKey,
+      baseURL: "https://openrouter.ai/api/v1",
+      dangerouslyAllowBrowser: true,
+    });
+  }
+  return openai;
+}
 
 export async function generateAdCopy(prompt: string, productDescription: string): Promise<string[]> {
   try {
-    const response = await openai.chat.completions.create({
+    const client = getOpenAIClient();
+    const response = await client.chat.completions.create({
       model: 'google/gemini-2.0-flash-001',
       messages: [
         {
@@ -51,7 +69,8 @@ Requirements:
 
 export async function generateImagePrompt(productDescription: string, style?: string): Promise<string> {
   try {
-    const response = await openai.chat.completions.create({
+    const client = getOpenAIClient();
+    const response = await client.chat.completions.create({
       model: 'google/gemini-2.0-flash-001',
       messages: [
         {
