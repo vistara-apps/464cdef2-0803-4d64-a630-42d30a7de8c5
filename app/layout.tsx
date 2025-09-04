@@ -5,6 +5,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'Ad Remix - AI-Powered Ad Variations',
   description: 'Spin AI-powered ad variations and auto-post them to your social.',
+  metadataBase: new URL('https://ad-remix.vercel.app'),
   openGraph: {
     title: 'Ad Remix',
     description: 'Spin AI-powered ad variations and auto-post them to your social.',
